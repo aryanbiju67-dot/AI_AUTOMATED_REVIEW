@@ -170,16 +170,16 @@ const ratingPhrases: Record<Tone, RatingPhrases> = {
     reactions: ["really impressed", "genuinely pleased", "thoroughly satisfied", "delighted", "happy", "pleasantly surprised", "glad", "in a very positive mood"],
   },
   positive: {
-    adjectives: ["good", "really enjoyable", "quite pleasant", "quite good", "better than I expected", "positive overall", "quite memorable", "pleasing", "nice", "impressive", "quite enjoyable", "worthwhile", "comfortably above average", "very good", "better than average", "genuinely enjoyable", "solid", "reliable", "satisfying", "well handled", "dependable", "a pleasant surprise", "a good experience overall", "consistently good", "easy to appreciate", "a clear positive", "better than most", "good value", "well above acceptable"],
-    impressions: ["quite positive", "generally favorable", "good overall", "better than I expected", "pleasant", "strong", "solid", "a little above average", "encouraging", "largely positive", "good from start to finish", "better than I had assumed"],
-    feelings: ["positive", "pleased", "satisfied", "happy", "comfortable", "glad I visited", "pretty good", "appreciative", "content with how it went", "good about my choice", "more than satisfied", "in a good mood afterward"],
+    adjectives: ["good", "quite good", "pleasant", "nice", "enjoyable", "solid", "reliable", "satisfying", "well handled", "dependable", "a good experience overall", "easy to appreciate", "a clear positive", "good value", "well done", "friendly", "helpful", "comfortable", "tasty", "convenient", "welcoming", "worthwhile", "fair", "a positive part of the visit"],
+    impressions: ["good overall", "pleasant", "solid", "encouraging", "largely positive", "good from start to finish", "pretty favorable", "quite positive", "generally good", "a welcome part of the visit"],
+    feelings: ["pleased", "happy", "comfortable", "glad I visited", "appreciative", "content with how it went", "in a good mood afterward", "positive about my choice", "at ease", "satisfied overall"],
     takeaways: ["a good impression", "a pleasant memory", "a sense of satisfaction", "some positive thoughts about my visit", "the feeling that things had gone well", "a favorable view overall", "a nice impression to take away", "a good feeling about the experience", "plenty to appreciate", "a positive overall impression"],
     observations: ["left a good impression on me", "stood out for the right reasons", "was one of the better parts of my visit", "made the experience more enjoyable", "met my expectations", "was something I appreciated", "was handled well", "was a strong point of the visit", "was enjoyable overall", "made a positive difference", "was easy to feel good about", "left me satisfied"],
-    experiences: ["a good experience", "a pleasant visit", "a really nice time", "a positive experience overall", "an enjoyable experience", "a satisfying experience", "a good time", "an enjoyable visit", "a nice experience", "a good visit overall", "a worthwhile experience", "a fairly memorable visit", "a welcome experience", "a solid visit overall", "a good experience from start to finish", "a generally pleasant visit"],
+    experiences: ["a good experience", "a pleasant visit", "a really nice time", "a positive experience overall", "an enjoyable experience", "a satisfying experience", "a good time", "an enjoyable visit", "a nice experience", "a good visit overall", "a worthwhile experience", "a welcome experience", "a solid visit overall", "a good experience from start to finish", "a generally pleasant visit", "a comfortable visit", "a nice experience overall", "a visit that went well"],
     reactions: ["pleased", "happy", "satisfied", "glad", "impressed", "in a positive mood", "content", "comfortable with how it went"],
   },
   average: {
-    adjectives: ["fairly ordinary", "okay overall", "about what I expected", "neither especially good nor bad", "acceptable", "fine, though not memorable", "middle-of-the-road", "decent enough", "unremarkable", "average", "not bad, but not outstanding", "somewhat mixed", "reasonable", "ordinary", "fair", "just all right", "adequate", "fairly typical", "nothing special", "neither impressive nor disappointing", "mixed overall", "fine for what it was", "serviceable", "moderate", "a little uneven", "not especially memorable", "within expectations", "average overall", "passable"],
+    adjectives: ["about average", "okay overall", "about what I expected", "neither especially good nor bad", "acceptable", "fine, though not a standout", "middle-of-the-road", "decent enough", "unremarkable", "not bad, but not outstanding", "somewhat mixed", "reasonable", "ordinary", "fair", "just all right", "adequate", "fairly typical", "nothing special", "neither impressive nor disappointing", "mixed overall", "fine for what it was", "a little uneven", "within expectations", "passable", "fairly modest", "neither a highlight nor a problem", "okay for an everyday visit", "average in most respects"],
     impressions: ["mixed", "fairly neutral", "somewhere in the middle", "about what I expected", "neither strongly positive nor negative", "acceptable overall", "not especially memorable", "ordinary", "moderate", "okay, but not outstanding", "hard to sum up as either great or bad", "pretty average"],
     feelings: ["mixed", "fairly neutral", "neither impressed nor disappointed", "okay about it", "somewhat undecided", "fine with how it went", "neither especially happy nor unhappy", "mostly indifferent", "on the fence", "moderately satisfied", "unsure what to make of it", "all right overall"],
     takeaways: ["mixed feelings", "a fairly neutral impression", "no particularly strong opinion", "the sense that it was fine overall", "a middle-of-the-road feeling", "an experience that was okay but not memorable", "some good and some ordinary moments", "an impression that was neither very good nor very bad", "a reasonable experience", "a generally average impression"],
@@ -188,12 +188,12 @@ const ratingPhrases: Record<Tone, RatingPhrases> = {
     reactions: ["neither impressed nor disappointed", "fairly neutral about it", "a little undecided", "okay with how it went", "on the fence", "not especially moved either way", "moderately satisfied", "left with mixed feelings"],
   },
   negative: {
-    adjectives: ["disappointing", "underwhelming", "less satisfying than I hoped", "not what I expected", "hard to enjoy", "below what I expected", "frustrating", "not very impressive", "in need of improvement", "less than satisfactory", "unpleasant", "not particularly enjoyable", "more difficult than it needed to be", "not up to the mark", "far from ideal", "worse than expected", "inconsistent", "below expectations", "poorly handled", "not up to standard", "a letdown", "less than I had hoped", "noticeably lacking", "more frustrating than expected", "not very satisfying", "short of what I expected", "difficult to recommend", "disappointing overall", "in need of attention"],
-    impressions: ["less favorable than I had hoped", "disappointing overall", "quite negative", "not very good", "below expectations", "underwhelming", "hard to recommend", "worse than I expected", "not especially positive", "frustrating", "a letdown", "in need of improvement"],
-    feelings: ["disappointed", "let down", "frustrated", "underwhelmed", "unsatisfied", "unhappy with how it went", "less than impressed", "not very positive", "rather dissatisfied", "concerned", "discouraged", "regretful about the experience"],
-    takeaways: ["a poor impression", "some disappointment", "the feeling that I had expected more", "a less favorable view", "mixed feelings, leaning negative", "a sense that things could have gone better", "an experience I found frustrating", "a disappointing overall impression", "more concerns than positives", "a visit that left me wanting more"],
-    observations: ["fell short of what I hoped for", "didn't meet my expectations", "was disappointing", "could have been better", "was the weakest part of my visit", "left me wanting more", "didn't make a good impression", "was not very satisfying", "made the visit less enjoyable", "wasn't what I had hoped for", "needs room for improvement", "was more frustrating than it needed to be"],
-    experiences: ["a disappointing experience", "a less satisfying visit", "a less-than-satisfying experience", "a frustrating visit", "an experience that could have gone better", "an underwhelming visit", "a difficult experience", "a visit that did not meet my expectations", "a disappointing experience overall", "an experience I found disappointing", "a visit that I hoped would go better", "a less enjoyable visit", "an unsatisfying experience", "a disappointing visit overall", "a frustrating experience overall", "a visit that could use improvement"],
+    adjectives: ["not quite what I hoped for", "a little disappointing", "less enjoyable than I expected", "in need of some improvement", "not quite up to expectations", "a bit frustrating", "not especially impressive", "less than satisfactory", "not particularly enjoyable", "more difficult than it needed to be", "not quite up to the mark", "inconsistent", "a little below expectations", "not handled as well as it could have been", "short of what I had hoped for", "noticeably lacking in places", "not very satisfying", "could use some attention", "not quite there yet", "a concern for me", "less positive than I expected", "not as smooth as I had hoped", "a bit of a letdown", "in need of care", "below the standard I hoped for"],
+    impressions: ["a little less favorable than I had hoped", "somewhat disappointing", "not quite what I expected", "below my expectations", "a bit underwhelming", "not especially positive", "frustrating in parts", "in need of improvement", "mixed, with room to improve", "less smooth than I had hoped"],
+    feelings: ["a little disappointed", "somewhat let down", "frustrated in parts", "underwhelmed", "not fully satisfied", "less than impressed", "concerned about a few things", "discouraged", "like it could have gone better", "not entirely comfortable with how it went"],
+    takeaways: ["some disappointment", "the feeling that I had expected a little more", "a less favorable view", "mixed feelings, leaning negative", "a sense that things could have gone more smoothly", "a few concerns to keep in mind", "a less positive overall impression", "some room for improvement", "a visit that left me wanting a bit more"],
+    observations: ["fell a little short of what I hoped for", "didn't quite meet my expectations", "could have been better", "left me wanting a little more", "didn't make the impression I had hoped for", "was not as satisfying as I expected", "made the visit less enjoyable", "wasn't quite what I had hoped for", "could use some improvement", "was more difficult than it needed to be"],
+    experiences: ["a visit with a few disappointments", "an experience that could have gone more smoothly", "a less enjoyable visit", "a visit that fell a little short", "an experience with room for improvement", "a visit that was not quite what I hoped for", "a mixed experience with a few concerns", "a visit that could have been better", "an experience that left me somewhat unsure", "a less comfortable visit", "an experience that needed more attention", "a visit that was okay in some ways but could improve"],
     reactions: ["disappointed", "let down", "frustrated", "underwhelmed", "less than impressed", "unhappy", "unsatisfied", "rather dissatisfied"],
   },
 };
@@ -209,33 +209,39 @@ function asContinuation(sentence: string) {
   const clause = sentence.trim().replace(/[.!?]+$/, "");
   return /^I\b/.test(clause) ? clause : `${clause[0]?.toLowerCase() ?? ""}${clause.slice(1)}`;
 }
-function overallLeadFor(name: string, value: string, used: Set<string>) {
+function overallLeadFor(name: string, value: string, used: Set<string>, includeName: boolean) {
   const phrases = ratingPhrases[toneForAnswer(value) ?? "average"];
   return chooseUnused([
-    ...phrases.adjectives.map((phrase) => `My overall experience at ${name} was ${phrase}`),
-    ...phrases.experiences.map((phrase) => `Overall, I had ${phrase} at ${name}`),
+    ...phrases.adjectives.map((phrase) => `My overall experience${includeName ? ` at ${name}` : ""} was ${phrase}`),
+    ...phrases.experiences.map((phrase) => `Overall, I had ${phrase}${includeName ? ` at ${name}` : ""}`),
   ], used);
 }
-function openingFor(name: string, value: string, used: Set<string>, topics: string[] = []) {
+function openingFor(name: string, value: string, used: Set<string>, topics: string[] = [], includeName = false) {
   const phrases = ratingPhrases[toneForAnswer(value) ?? "average"];
   const topicList = formatTopicList(topics);
   const contextualCandidates = topicList ? [
-      ...phrases.experiences.map((phrase) => `Considering ${topicList} together, I had ${phrase} at ${name}.`),
-      ...phrases.adjectives.map((phrase) => `Taking ${topicList} into account, my overall experience at ${name} was ${phrase}.`),
-      ...phrases.adjectives.map((phrase) => `My overall experience at ${name}, considering ${topicList}, was ${phrase}.`),
+      ...phrases.experiences.map((phrase) => `I had ${phrase} overall${includeName ? ` at ${name}` : ""}, and ${topicList} were part of it.`),
+      ...phrases.adjectives.map((phrase) => `My visit${includeName ? ` to ${name}` : ""} was ${phrase}, and I especially noticed ${topicList}.`),
+      ...phrases.adjectives.map((phrase) => `What stood out was ${topicList}; overall, I found the visit ${phrase}.`),
+      ...phrases.feelings.map((phrase) => `I left feeling ${phrase}, with ${topicList} shaping the visit.`),
+      ...phrases.impressions.map((phrase) => `My impression of ${topicList} was ${phrase}.`),
+      ...phrases.takeaways.map((phrase) => `I came away with ${phrase}, especially because of ${topicList}.`),
+      ...phrases.adjectives.map((phrase) => `I appreciated ${topicList}; the visit was ${phrase} overall.`),
+      ...phrases.experiences.map((phrase) => `Between ${topicList}, I had ${phrase}${includeName ? ` at ${name}` : ""}.`),
+      ...phrases.feelings.map((phrase) => `The visit left me ${phrase}, and ${topicList} were part of what I noticed.`),
     ] : [];
   const generalCandidates = [
-    ...phrases.experiences.map((phrase) => `I had ${phrase} at ${name}.`),
+    ...phrases.experiences.map((phrase) => `I had ${phrase}${includeName ? ` at ${name}` : ""}.`),
     ...phrases.adjectives.flatMap((phrase) => [
-      `My visit to ${name} was ${phrase}.`,
-      `I found my visit to ${name} ${phrase}.`,
-      `I would describe my visit to ${name} as ${phrase}.`,
+      `My visit${includeName ? ` to ${name}` : ""} was ${phrase}.`,
+      `I found my visit${includeName ? ` to ${name}` : ""} ${phrase}.`,
+      `I would describe my visit${includeName ? ` to ${name}` : ""} as ${phrase}.`,
     ]),
-    ...phrases.feelings.map((phrase) => `I left ${name} feeling ${phrase}.`),
-    ...phrases.impressions.map((phrase) => `My overall impression of ${name} was ${phrase}.`),
-    ...phrases.takeaways.map((phrase) => `${name} left me with ${phrase}.`),
-    ...phrases.observations.map((phrase) => `The experience at ${name} ${phrase}.`),
-    ...phrases.reactions.map((phrase) => `I was ${phrase} after my visit to ${name}.`),
+    ...phrases.feelings.map((phrase) => `I left${includeName ? ` ${name}` : ""} feeling ${phrase}.`),
+    ...phrases.impressions.map((phrase) => `My overall impression${includeName ? ` of ${name}` : ""} was ${phrase}.`),
+    ...phrases.takeaways.map((phrase) => `I came away with ${phrase}${includeName ? ` after visiting ${name}` : ""}.`),
+    ...phrases.observations.map((phrase) => `The experience${includeName ? ` at ${name}` : ""} ${phrase}.`),
+    ...phrases.reactions.map((phrase) => `I was ${phrase} after my visit${includeName ? ` to ${name}` : ""}.`),
   ];
   return chooseUnused(contextualCandidates.length ? contextualCandidates : generalCandidates, used);
 }
@@ -299,6 +305,7 @@ function sentenceForAnswer(question: Question, value: string, used: Set<string>)
 }
 function composeReview(page: PublicPage, questions: Question[], answers: Answer[], _language: Language) {
   const used = new Set<string>();
+  const includeName = Math.random() < 0.25;
   const answerByQuestion = new Map(answers.map((answer) => [answer.questionId, answer]));
   const primary = answers.find((answer) => {
     const question = questions.find((item) => item.id === answer.questionId);
@@ -324,7 +331,7 @@ function composeReview(page: PublicPage, questions: Question[], answers: Answer[
     const question = questions.find((item) => item.id === otherAnswers[0].questionId);
     if (question && question.answer_type !== "text") {
       const detail = sentenceForAnswer(question, otherAnswers[0].value, used);
-      return `${overallLeadFor(name, primary.value, used)}, and ${asContinuation(detail)}.`.slice(0, 6000);
+      return `${overallLeadFor(name, primary.value, used, includeName)}, and ${asContinuation(detail)}.`.slice(0, 6000);
     }
   }
 
@@ -337,11 +344,11 @@ function composeReview(page: PublicPage, questions: Question[], answers: Answer[
     }))]
     : [];
   const intro = primary
-    ? openingFor(name, primary.value, used, topics)
+    ? openingFor(name, primary.value, used, topics, includeName)
     : chooseUnused([
-      `I recently visited ${name} and wanted to share a few thoughts.`, `I stopped by ${name} and have a few things to share.`,
-      `Here are some thoughts from my visit to ${name}.`, `I wanted to share a little about my visit to ${name}.`,
-      `My visit to ${name} left me with a few thoughts.`, `I recently had a chance to visit ${name}.`,
+      `I recently visited${includeName ? ` ${name}` : ""} and wanted to share a few thoughts.`, `I stopped by${includeName ? ` ${name}` : ""} and have a few things to share.`,
+      `Here are some thoughts from my visit${includeName ? ` to ${name}` : ""}.`, `I wanted to share a little about my visit${includeName ? ` to ${name}` : ""}.`,
+      `My visit${includeName ? ` to ${name}` : ""} left me with a few thoughts.`, `I recently had a chance to visit${includeName ? ` ${name}` : ""}.`,
     ], used);
   const review: string[] = [intro];
   for (const question of questions) {
