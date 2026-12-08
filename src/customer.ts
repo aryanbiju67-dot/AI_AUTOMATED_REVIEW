@@ -6,9 +6,9 @@ type Question = ReviewQuestion;
 type PublicPage = { business: { id: string; name: string; category: string; welcome_message: string; brand_color: string; google_review_url: string }; questions: Question[] };
 
 const translations: Record<Language, Record<string, string>> = {
-  English: { title: "How was your visit?", intro: "Share what reflects your own experience. Answer only what you like.", required: "Required", optional: "Optional", shortAnswer: "Write a brief answer…", submit: "Generate, copy & open Google", working: "Preparing your draft…", draftTitle: "Your review draft", draftHint: "Read it over and edit anything that does not sound like you.", edit: "Edit my answers", copyOpen: "Copy & open Google", copied: "Copied. Paste your review on Google and post it when ready.", copyError: "The draft is ready, but copying was blocked. Select the review text and copy it manually.", popupBlocked: "The draft is ready and copied, but your browser blocked Google Maps. Allow pop-ups to open the review page.", googleHelp: "On Google, choose your stars, paste your review, and post when ready.", inactive: "This QR code is not active", privacy: "Your answers and review draft are not stored.", honesty: "Only share what reflects your own experience.", security: "Complete the quick security check to create your draft.", loadError: "Please ask the business for an updated QR code." },
-  Hindi: { title: "आपका अनुभव कैसा रहा?", intro: "अपने अनुभव के अनुसार बताएं। जिन सवालों का जवाब देना चाहें, दें।", required: "ज़रूरी", optional: "ज़रूरी नहीं", shortAnswer: "संक्षेप में लिखें…", submit: "समीक्षा बनाएं, कॉपी करें और Google खोलें", working: "आपकी समीक्षा तैयार हो रही है…", draftTitle: "आपकी समीक्षा का ड्राफ्ट", draftHint: "पढ़ें और जो हिस्सा आपके जैसा न लगे, उसे बदलें।", edit: "जवाब बदलें", copyOpen: "कॉपी करें और Google खोलें", copied: "कॉपी हो गया। Google पर पेस्ट करें और तैयार होने पर पोस्ट करें।", copyError: "ड्राफ्ट तैयार है, लेकिन कॉपी नहीं हुआ। समीक्षा चुनकर मैन्युअल रूप से कॉपी करें।", popupBlocked: "ड्राफ्ट कॉपी हो गया, लेकिन ब्राउज़र ने Google Maps को रोका। पॉप-अप की अनुमति दें।", googleHelp: "Google पर स्टार चुनें, समीक्षा पेस्ट करें और तैयार होने पर पोस्ट करें।", inactive: "यह QR कोड चालू नहीं है", privacy: "आपके जवाब और समीक्षा का ड्राफ्ट सेव नहीं किया जाता।", honesty: "सिर्फ वही साझा करें जो आपके अनुभव को दर्शाता है।", security: "ड्राफ्ट बनाने के लिए सुरक्षा जांच पूरी करें।", loadError: "कृपया व्यवसाय से नया QR कोड मांगें।" },
-  Hinglish: { title: "Aapka experience kaisa raha?", intro: "Apne real experience ke baare mein batayein. Sirf wahi questions answer karein jo aap chahein.", required: "Required", optional: "Optional", shortAnswer: "Short answer likhein…", submit: "Generate, copy & open Google", working: "Draft prepare ho raha hai…", draftTitle: "Aapka review draft", draftHint: "Padh kar edit karein, agar koi line aapke jaisi na lage.", edit: "Answers edit karein", copyOpen: "Copy & open Google", copied: "Copied. Google par paste karke ready hone par post karein.", copyError: "Draft ready hai, par copy nahi hua. Review select karke manually copy karein.", popupBlocked: "Draft copy ho gaya, par browser ne Google Maps ko block kiya. Pop-ups allow karein.", googleHelp: "Google par stars choose karein, review paste karein, aur ready hone par post karein.", inactive: "Yeh QR code active nahi hai", privacy: "Aapke answers aur review draft save nahi hote.", honesty: "Sirf wahi share karein jo aapke experience ko reflect karta hai.", security: "Draft ke liye quick security check complete karein.", loadError: "Business se updated QR code maangein." },
+  English: { title: "How was your visit?", intro: "Share what reflects your own experience. Answer only what you like.", required: "Required", optional: "Optional", shortAnswer: "Write a brief answer…", submit: "Generate, copy & open Google", working: "Preparing your draft…", draftTitle: "Your review draft", draftHint: "Read it over and edit anything that does not sound like you.", edit: "Edit my answers", copied: "Copied. Paste your review on Google and post it when ready.", copyError: "The draft is ready, but copying was blocked. Select the review text and copy it manually.", googleHelp: "On Google, choose your stars, paste your review, and post when ready.", inactive: "This QR code is not active", privacy: "Your answers and review draft are not stored.", honesty: "Only share what reflects your own experience.", security: "Complete the quick security check to create your draft.", loadError: "Please ask the business for an updated QR code." },
+  Hindi: { title: "आपका अनुभव कैसा रहा?", intro: "अपने अनुभव के अनुसार बताएं। जिन सवालों का जवाब देना चाहें, दें।", required: "ज़रूरी", optional: "ज़रूरी नहीं", shortAnswer: "संक्षेप में लिखें…", submit: "समीक्षा बनाएं, कॉपी करें और Google खोलें", working: "आपकी समीक्षा तैयार हो रही है…", draftTitle: "आपकी समीक्षा का ड्राफ्ट", draftHint: "पढ़ें और जो हिस्सा आपके जैसा न लगे, उसे बदलें।", edit: "जवाब बदलें", copied: "कॉपी हो गया। Google पर पेस्ट करें और तैयार होने पर पोस्ट करें।", copyError: "ड्राफ्ट तैयार है, लेकिन कॉपी नहीं हुआ। समीक्षा चुनकर मैन्युअल रूप से कॉपी करें।", googleHelp: "Google पर स्टार चुनें, समीक्षा पेस्ट करें और तैयार होने पर पोस्ट करें।", inactive: "यह QR कोड चालू नहीं है", privacy: "आपके जवाब और समीक्षा का ड्राफ्ट सेव नहीं किया जाता।", honesty: "सिर्फ वही साझा करें जो आपके अनुभव को दर्शाता है।", security: "ड्राफ्ट बनाने के लिए सुरक्षा जांच पूरी करें।", loadError: "कृपया व्यवसाय से नया QR कोड मांगें।" },
+  Hinglish: { title: "Aapka experience kaisa raha?", intro: "Apne real experience ke baare mein batayein. Sirf wahi questions answer karein jo aap chahein.", required: "Required", optional: "Optional", shortAnswer: "Short answer likhein…", submit: "Generate, copy & open Google", working: "Draft prepare ho raha hai…", draftTitle: "Aapka review draft", draftHint: "Padh kar edit karein, agar koi line aapke jaisi na lage.", edit: "Answers edit karein", copied: "Copied. Google par paste karke ready hone par post karein.", copyError: "Draft ready hai, par copy nahi hua. Review select karke manually copy karein.", googleHelp: "Google par stars choose karein, review paste karein, aur ready hone par post karein.", inactive: "Yeh QR code active nahi hai", privacy: "Aapke answers aur review draft save nahi hote.", honesty: "Sirf wahi share karein jo aapke experience ko reflect karta hai.", security: "Draft ke liye quick security check complete karein.", loadError: "Business se updated QR code maangein." },
 };
 
 const root = document.querySelector<HTMLDivElement>("#customer-root");
@@ -175,7 +175,6 @@ async function submitAnswers(form: HTMLFormElement) {
   busy = true;
   errorMessage = "";
   notice = "";
-  const mapWindow = window.open("about:blank", "_blank");
   const submit = form.querySelector<HTMLButtonElement>(".customer-submit");
   if (submit) {
     submit.disabled = true;
@@ -188,18 +187,18 @@ async function submitAnswers(form: HTMLFormElement) {
     draft = generateReviewDraftLocally(page.business.name, page.business.category, page.questions, cleanedAnswers, language);
     if (!draft) throw new Error("Please add an answer before creating a review draft.");
     const copyPromise = copyTextToClipboard(draft);
+    const reviewUrl = page.business.google_review_url;
     screen = "draft";
     busy = false;
     window.history.pushState({ customerDraft: true }, "", `/customer/?token=${encodeURIComponent(token)}&screen=draft`);
     render();
-    const copied = await copyPromise;
-    if (copied && mapWindow) { mapWindow.opener = null; mapWindow.location.replace(page.business.google_review_url); }
-    else mapWindow?.close();
-    notice = !copied ? labels().copyError : mapWindow ? labels().copied : labels().popupBlocked;
+    const copied = await Promise.race([copyPromise, new Promise<boolean>((resolve) => window.setTimeout(() => resolve(false), 1500))]);
+    notice = copied ? labels().copied : labels().copyError;
     render();
     window.scrollTo({ top: 0, behavior: "instant" });
+    // Same-tab navigation avoids mobile popup blockers and delayed about:blank redirects.
+    window.location.assign(reviewUrl);
   } catch (cause) {
-    mapWindow?.close();
     errorMessage = cause instanceof Error ? cause.message : "We couldn’t create a review draft. Please try again.";
     busy = false;
     const error = el("p", "message message-error", errorMessage);
