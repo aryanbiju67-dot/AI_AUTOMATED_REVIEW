@@ -53,8 +53,6 @@ Create `.dev.vars` for the local server functions:
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SECRET_KEY=your-supabase-secret-key
 SUPER_ADMIN_EMAIL=htracker92@gmail.com
-# Optional. Configure both Turnstile keys to enable the customer security check.
-TURNSTILE_SECRET_KEY=
 ```
 
 Do not commit `.env.local` or `.dev.vars`. Configure the same server-only values in your deployment provider's environment settings.
@@ -88,14 +86,12 @@ Import this repository into Vercel with the Vite framework preset, build command
 | `SUPABASE_URL` | Server | Supabase project URL |
 | `SUPABASE_SECRET_KEY` | Server | Supabase secret key |
 | `SUPER_ADMIN_EMAIL` | Server | `htracker92@gmail.com` |
-| `VITE_TURNSTILE_SITE_KEY` | Build/client, optional | Turnstile site key |
-| `TURNSTILE_SECRET_KEY` | Server, optional | Turnstile secret key |
 
-If Turnstile is enabled, configure both keys and allow your deployed domain in the Turnstile widget. Add the deployed URL to Supabase Authentication URL Configuration. Vercel deploys the API handlers in `api/` and uses `vercel.json` for QR deep links and response headers.
+Add the deployed URL to Supabase Authentication URL Configuration. Vercel deploys the shop lookup and admin handlers in `api/` and uses `vercel.json` for QR deep links and response headers. Review drafts are composed locally in the browser.
 
 ### Cloudflare Pages
 
-The alternate deployment adapter is in `functions/`. Build the app with `npm run build`, then deploy the `dist` directory with Wrangler. Configure `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPER_ADMIN_EMAIL` as server-side environment variables or secrets. Set optional Turnstile keys in the matching server and build environments.
+The alternate deployment adapter is in `functions/`. Build the app with `npm run build`, then deploy the `dist` directory with Wrangler. Configure `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPER_ADMIN_EMAIL` as server-side environment variables or secrets.
 
 ## Project commands
 

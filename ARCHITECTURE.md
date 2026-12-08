@@ -6,7 +6,7 @@
 Browser (React + Vite)
   ├─ owner sign-in and dashboard ── Supabase Auth + authenticated PostgREST/RPC
   └─ customer QR flow ── GET /api/shop ── Supabase public-page RPC
-                      └─ POST /api/generate ── validate answers + compose draft
+                      └─ browser phrase composer ── editable draft
 
 Vercel production:     api/ handlers
 Cloudflare local/dev:  functions/api/ handlers
@@ -24,27 +24,26 @@ The two API directories implement the same HTTP behavior for the app's two suppo
 ## Customer flow
 
 1. `/r/{token}` loads the static Vite app. The app requests `/api/shop?token=...` for the public business details and enabled questions.
-2. The customer submits answers and an optional Turnstile response to `POST /api/generate`.
-3. The server resolves the QR token again, reloads the active questions, validates required answers and allowed choices, then composes the draft with the local phrase generator.
+2. After business details and questions load, the customer's answers remain in browser memory.
+3. The browser composes a draft locally from answer-aware phrase and sentence patterns. No review-generation request or AI service is used.
 4. The browser presents the editable draft, copies it when permitted, and opens the configured Google review link. The customer chooses a rating and posts manually.
 
 ## Data and privacy boundaries
 
 - Supabase stores owner accounts, business configuration, question definitions, and QR data.
-- Submitted customer answers and generated review drafts are not written to app tables or sent to an AI provider. API responses use `Cache-Control: no-store`.
-- Public business configuration is cached briefly by the shop endpoint. Do not cache generated drafts or answer submissions.
-- Validate customer answers against database questions on the server; browser validation is only for usability.
-- Supabase secret keys, the configured admin email, and Turnstile secrets stay server-side. Only the Supabase URL/publishable key and optional Turnstile site key are client build values.
+- Submitted customer answers and generated review drafts stay in browser memory and are not written to app tables or sent to an AI provider.
+- Public business configuration is loaded by the shop endpoint. The draft composer works without making a server request once that configuration has loaded.
+- Supabase secret keys and the configured admin email stay server-side. Only the Supabase URL and publishable key are client build values.
 - The Google action opens the business link only. The app must not select stars or submit a review for the customer.
 
 ## Deployment and configuration
 
-Vercel production uses the root `api/` functions and `vercel.json`. The Cloudflare adapter under `functions/` supports the Wrangler local environment and optional Pages deployment. Shared UI and review behavior live in `src/` and both API adapters.
+Vercel production uses the root `api/` functions and `vercel.json`. The Cloudflare adapter under `functions/` supports the Wrangler local environment and optional Pages deployment. Both adapters provide shop lookup and admin operations; review composition lives in the browser under `src/`.
 
 See [README.md](./README.md) for required variables and deployment instructions. See [BUILD_GUIDE.md](./BUILD_GUIDE.md) for initial Supabase setup.
 
 ## Current boundaries
 
-The app does not offer billing, user invitations, automated review posting, review gating, or stored customer submissions. Review wording comes from a deterministic local phrase bank and can repeat; it is not generative AI. The application has no usage count cap, while infrastructure providers can still enforce their own quotas and abuse controls.
+The app does not offer billing, user invitations, automated review posting, review gating, or stored customer submissions. Review wording comes from a randomized local phrase composer, not generative AI. It tracks recent draft fingerprints in memory to reduce exact repeats; a finite phrase system cannot guarantee infinite unique text.
 
 The initial Supabase migration includes legacy tables and RPCs from earlier iterations. They are retained in the migration history so existing installations can be upgraded consistently. Review the live database and back up any data before removing or changing schema through a new migration.

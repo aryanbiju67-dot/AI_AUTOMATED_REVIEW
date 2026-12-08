@@ -69,8 +69,6 @@ h1 { max-width: 430px; margin: 0; color: var(--ink); font-size: clamp(1.75rem, 6
 .choice-chip:hover { border-color: #b9cbbd; }
 .choice-chip.is-selected { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 9%, #fff); color: var(--brand); }
 .subtle-note { margin: 10px 0; color: #89948d; font-size: .76rem; line-height: 1.55; }
-.turnstile-wrap { min-height: 76px; margin: 19px 0 0; }
-.turnstile-wrap p { margin: 5px 0 0; color: #89948d; font-size: .68rem; }
 .message { margin: 13px 0 0; padding: 11px 12px; border-radius: 10px; font-size: .77rem; line-height: 1.5; }
 .message-error { background: #fff2f0; color: #9b443b; }
 .message-success { background: #eff8f1; color: #356c45; }

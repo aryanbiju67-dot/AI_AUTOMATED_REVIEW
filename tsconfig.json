@@ -20,15 +20,14 @@
   },
   "include": [
     "src/main.tsx",
+    "src/customer.ts",
     "src/App.tsx",
     "src/OwnerApp.tsx",
     "src/lib/supabase-browser.ts",
     "src/vite-env.d.ts",
-    "functions/api/generate.ts",
     "functions/api/shop.ts",
     "functions/api/admin/claim.ts",
     "api/shop.ts",
-    "api/generate.ts",
     "api/admin/claim.ts",
     "vite.config.ts"
   ]

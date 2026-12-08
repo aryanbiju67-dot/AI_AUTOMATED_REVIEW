@@ -19,7 +19,6 @@ Copy `.env.example` to `.env.local`, then enter the public browser values:
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-VITE_TURNSTILE_SITE_KEY=
 ```
 
 Create `.dev.vars` in the repository root for the local server:
@@ -28,10 +27,9 @@ Create `.dev.vars` in the repository root for the local server:
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SECRET_KEY=your-supabase-secret-key
 SUPER_ADMIN_EMAIL=htracker92@gmail.com
-TURNSTILE_SECRET_KEY=
 ```
 
-`.env.local` and `.dev.vars` are ignored by Git. Never put a Supabase secret or Turnstile secret in a `NEXT_PUBLIC_` or `VITE_` variable.
+`.env.local` and `.dev.vars` are ignored by Git. Never put a Supabase secret in a `NEXT_PUBLIC_` or `VITE_` variable.
 
 ## 3. Start the app
 
@@ -48,19 +46,19 @@ Import the Git repository in Vercel. Use the Vite framework preset, `npm run bui
 
 - Build/client: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - Server: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPER_ADMIN_EMAIL`
-- Optional Turnstile: `VITE_TURNSTILE_SITE_KEY` (build/client) and `TURNSTILE_SECRET_KEY` (server)
+- Review drafts are composed locally in the customer's browser; no review-generation API key or server secret is needed.
 
-The two Supabase URL variables must refer to the same project. Turnstile is optional; when enabled, configure both keys and allow the deployed hostname in the widget. Redeploy after changing environment variables.
+The two Supabase URL variables must refer to the same project. Redeploy after changing environment variables.
 
 Add the production domain to Supabase Authentication URL Configuration. Then sign in, create a test business, scan the QR on a phone, submit sample answers, and confirm the customer must paste and post the review manually.
 
 ## 5. Cloudflare Pages (optional)
 
-The `functions/` adapter can also serve the API on Cloudflare Pages. Build with `npm run build`, deploy `dist`, and configure `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPER_ADMIN_EMAIL` as server-side settings. Optional Turnstile values are configured as for Vercel.
+The `functions/` adapter can also serve the API on Cloudflare Pages. Build with `npm run build`, deploy `dist`, and configure `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPER_ADMIN_EMAIL` as server-side settings.
 
 ## Security and operations
 
 - The review generator uses a local phrase bank; no Gemini or other AI key is required.
-- The app does not enforce a review-generation count cap. Provider quotas and abuse controls still apply; monitor usage and configure provider-level protections for a public launch.
+- Review generation runs in the customer's browser and has no review-generation API, AI provider, or per-business draft counter.
 - Customer answers and drafts are not stored by this app. Avoid adding analytics, logs, or error reporting that captures review text.
 - Keep database backups and apply schema changes as new numbered migrations. Never rewrite a migration that has already run on a live project.
