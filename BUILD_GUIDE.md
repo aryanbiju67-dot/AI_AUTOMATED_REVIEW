@@ -7,7 +7,7 @@ This checklist is for a fresh local setup. For an existing Supabase project, do 
 1. Create a Supabase project and open **Project Settings → API Keys**.
 2. Copy the project URL and publishable key for the browser. Keep the Supabase secret key for server-side use only.
 3. In **Authentication → Users**, create or invite the authorized super-admin user and confirm its email.
-4. In **SQL Editor**, run `supabase/migrations/0001_mvp.sql` through `0005_business_autosave_and_delete.sql` in order. Record which migrations you have applied.
+4. In **SQL Editor**, run `supabase/migrations/0001_mvp.sql` through `0006_business_branding_and_billing.sql` in order. Record which migrations you have applied.
 5. In **Authentication → URL Configuration**, add your local URL and deployed production URL to the site's allowed redirect URLs.
 
 This repository's current allowlist is specific to its original admin account. See the README before deploying a fork with a different administrator.

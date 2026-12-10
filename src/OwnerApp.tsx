@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { clearStoredSession, readPasswordRecoveryLink, readSession, requestPasswordReset, signIn, signOut, supabaseRest, supabaseRpc, updatePasswordFromRecovery } from "./lib/supabase-browser";
+import { clearStoredSession, readPasswordRecoveryLink, readSession, requestPasswordReset, signIn, signOut, supabasePublicStorageUrl, supabaseRest, supabaseRpc, supabaseStorageRemove, supabaseStorageUpload, updatePasswordFromRecovery } from "./lib/supabase-browser";
 import "./owner.css";
 
 type AnswerType = "rating" | "choice" | "text";
 type Question = { id: string | null; text: string; enabled: boolean; required: boolean; answer_type: AnswerType; options: string[] };
-type Business = { id: string; name: string; category: string; welcome_message: string; brand_color: string; google_review_url: string };
+type Business = { id: string; name: string; category: string; welcome_message: string; brand_color: string; google_review_url: string | null; logo_path: string | null; status: "pending" | "active" | "suspended"; billing_period_months: number; payment_due_date: string };
 type QrRow = { token_value: string; label: string };
 type Workspace = { business: Business; questions: Question[]; qrToken: string };
 const QUESTION_LIMIT = 20;
@@ -23,7 +23,19 @@ async function hashToken(token: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
   return [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(2, "0")).join("");
 }
-function blankBusiness(): Business { return { id: "", name: "", category: "general", welcome_message: "", brand_color: "#1f7a5c", google_review_url: "" }; }
+const businessSelect = "id,name,category,welcome_message,brand_color,google_review_url,logo_path,status,billing_period_months,payment_due_date";
+function blankBusiness(): Business { return { id: "", name: "", category: "general", welcome_message: "", brand_color: "#1f7a5c", google_review_url: "", logo_path: null, status: "pending", billing_period_months: 12, payment_due_date: "" }; }
+function dateLabel(value: string) {
+  if (!value) return "Not set";
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${value}T00:00:00`));
+}
+function isDueTomorrow(value: string) {
+  if (!value) return false;
+  const today = new Date();
+  const due = new Date(`${value}T00:00:00`);
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((due.getTime() - todayStart.getTime()) / 86_400_000) === 1;
+}
 function normalizeReviewUrl(value: string): string | null {
   try {
     const url = new URL(value.trim());
@@ -94,7 +106,7 @@ export default function OwnerApp() {
       const loaded = await Promise.all(memberships.map(async ({ business_id }) => {
         const id = encodeURIComponent(business_id);
         const [businessRows, questionRows, qrRows] = await Promise.all([
-          supabaseRest<Business[]>(`businesses?id=eq.${id}&select=id,name,category,welcome_message,brand_color,google_review_url&limit=1`),
+          supabaseRest<Business[]>(`businesses?id=eq.${id}&select=${businessSelect}&limit=1`),
           supabaseRest<Question[]>(`questions?business_id=eq.${id}&select=id,text,enabled,required,answer_type,options&order=sort_order.asc`),
           supabaseRest<QrRow[]>(`qr_codes?business_id=eq.${id}&active=eq.true&select=token_value,label&limit=1`),
         ]);
@@ -117,7 +129,7 @@ export default function OwnerApp() {
 
   async function saveBusinessProfile(snapshot: Business, activeQrToken: string) {
     if (!snapshot.id || snapshot.name.trim().length < 2) return;
-    const rawUrl = snapshot.google_review_url.trim();
+    const rawUrl = snapshot.google_review_url?.trim() || "";
     const reviewUrl = rawUrl ? normalizeReviewUrl(rawUrl) : null;
     if (rawUrl && !reviewUrl) return;
     await supabaseRpc("save_business_profile", {
@@ -155,7 +167,8 @@ export default function OwnerApp() {
     creatingDraftRef.current = true; setError("");
     try {
       const id = await supabaseRpc<string>("create_business_draft", { p_name: snapshot.name.trim() });
-      const latest = { ...latestBusinessRef.current, id };
+      const [stored] = await supabaseRest<Business[]>(`businesses?id=eq.${encodeURIComponent(id)}&select=${businessSelect}&limit=1`);
+      const latest = stored || { ...latestBusinessRef.current, id };
       latestBusinessRef.current = latest;
       const workspace = { business: latest, questions: defaultQuestions, qrToken: "" };
       setWorkspaces((current) => [workspace, ...current]);
@@ -222,10 +235,59 @@ export default function OwnerApp() {
       });
       await supabaseRpc("save_business_settings", {
         p_business_id: business.id, p_name: business.name.trim(), p_category: business.category, p_welcome_message: business.welcome_message.trim(), p_brand_color: business.brand_color,
-        p_google_review_url: new URL(business.google_review_url).toString(), p_logo_path: null, p_questions: cleanQuestions,
+        p_google_review_url: new URL(business.google_review_url || "").toString(), p_logo_path: business.logo_path, p_questions: cleanQuestions,
       });
       await loadWorkspace(business.id); setNotice("Saved. Your customer page now uses these questions.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save your changes."); }
+    finally { setBusy(false); }
+  }
+
+  async function updatePaymentPeriod(months: number) {
+    if (!business.id || months < 1 || months > 12) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const dueDate = await supabaseRpc<string>("set_business_payment_period", { p_business_id: business.id, p_months: months });
+      const updated = { ...latestBusinessRef.current, billing_period_months: months, payment_due_date: dueDate };
+      latestBusinessRef.current = updated; setBusiness(updated);
+      setWorkspaces((current) => current.map((workspace) => workspace.business.id === updated.id ? { ...workspace, business: updated } : workspace));
+      setNotice(`Payment period updated. Due ${dateLabel(dueDate)}.`);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Payment period could not be updated."); }
+    finally { setBusy(false); }
+  }
+
+  async function uploadBusinessLogo(file: File) {
+    if (!business.id) return;
+    const extensionByType: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+    const extension = extensionByType[file.type];
+    if (!extension) { setError("Choose a PNG, JPG, or WebP image."); return; }
+    if (file.size > 2 * 1024 * 1024) { setError("The logo must be 2 MB or smaller."); return; }
+    setBusy(true); setError(""); setNotice("");
+    const previousPath = business.logo_path;
+    const path = `${business.id}/${crypto.randomUUID()}.${extension}`;
+    try {
+      await supabaseStorageUpload("business-logos", path, file);
+      try { await supabaseRpc("set_business_logo", { p_business_id: business.id, p_logo_path: path }); }
+      catch (cause) { await supabaseStorageRemove("business-logos", [path]).catch(() => undefined); throw cause; }
+      const updated = { ...latestBusinessRef.current, logo_path: path };
+      latestBusinessRef.current = updated; setBusiness(updated);
+      setWorkspaces((current) => current.map((workspace) => workspace.business.id === updated.id ? { ...workspace, business: updated } : workspace));
+      if (previousPath && previousPath !== path) await supabaseStorageRemove("business-logos", [previousPath]).catch(() => undefined);
+      setNotice("Business logo updated.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Business logo could not be uploaded."); }
+    finally { setBusy(false); }
+  }
+
+  async function toggleBusinessStatus(workspace: Workspace) {
+    const active = workspace.business.status !== "active";
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await supabaseRpc("set_business_status", { p_business_id: workspace.business.id, p_active: active });
+      const updated = { ...workspace.business, status: active ? "active" as const : "suspended" as const };
+      setWorkspaces((current) => current.map((item) => item.business.id === updated.id ? { ...item, business: updated } : item));
+      if (selectedIdRef.current === updated.id) { latestBusinessRef.current = updated; setBusiness(updated); }
+      setOpenBusinessMenu("");
+      setNotice(active ? `${updated.name} is active again.` : `${updated.name} is temporarily deactivated.`);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Business status could not be updated."); }
     finally { setBusy(false); }
   }
 
@@ -291,23 +353,28 @@ export default function OwnerApp() {
   </section></main>;
 
   const hasBusiness = Boolean(business.id);
+  const paymentReminders = workspaces.filter((workspace) => workspace.business.status === "active" && isDueTomorrow(workspace.business.payment_due_date));
   return <main className="owner-shell owner-dashboard">
     <aside className="owner-sidebar"><div className="owner-brand"><span className="brand-dot" /> Review QR</div><div className="owner-sidebar-label">YOUR BUSINESSES</div><nav className="owner-business-list" aria-label="Businesses">
       {workspaces.map((workspace) => <div className={`owner-business-row ${selectedId === workspace.business.id ? "is-active" : ""}`} key={workspace.business.id}>
         <button type="button" className={`owner-business-link ${selectedId === workspace.business.id ? "is-active" : ""}`} onClick={() => selectBusiness(workspace)}><span className="owner-business-dot" />{workspace.business.name || "New business"}</button>
         <div className="owner-business-menu-wrap"><button type="button" className="owner-business-menu-trigger" aria-label={`Options for ${workspace.business.name}`} aria-expanded={openBusinessMenu === workspace.business.id} onClick={() => setOpenBusinessMenu((current) => current === workspace.business.id ? "" : workspace.business.id)}>⋯</button>
-          {openBusinessMenu === workspace.business.id && <div className="owner-business-menu"><button type="button" disabled={busy} onClick={() => void deleteBusiness(workspace)}>Delete business</button></div>}
+          {openBusinessMenu === workspace.business.id && <div className="owner-business-menu">
+            {workspace.business.status !== "pending" && <button className={workspace.business.status === "active" ? "owner-menu-pause" : "owner-menu-activate"} type="button" disabled={busy} onClick={() => void toggleBusinessStatus(workspace)}>{workspace.business.status === "active" ? "Deactivate temporarily" : "Activate business"}</button>}
+            <button className="owner-menu-delete" type="button" disabled={busy} onClick={() => void deleteBusiness(workspace)}>Delete business</button>
+          </div>}
         </div>
       </div>)}
       <button type="button" className="owner-add-business" onClick={startNewBusiness}>＋ Add business</button>
     </nav><div className="owner-sidebar-account"><span>{session.user.email}</span><button className="owner-button owner-button-secondary" type="button" onClick={() => void logout()}>Sign out</button></div></aside>
     <div className="owner-main"><div className="owner-content"><div className="owner-heading"><div><p className="owner-eyebrow">{hasBusiness ? "BUSINESS SETTINGS" : "NEW BUSINESS"}</p><h1>{hasBusiness ? business.name : "Add a business"}</h1><p className="owner-muted">Manage business details, customer questions and QR codes.</p></div></div>
       {error && <p className="owner-alert owner-alert-error" role="alert">{error}</p>}{notice && <p className="owner-alert owner-alert-success" role="status">{notice}</p>}
+      {paymentReminders.length > 0 && <section className="owner-alert owner-alert-reminder" role="status"><strong>Payment due tomorrow</strong><ul>{paymentReminders.map((workspace) => <li key={workspace.business.id}>{workspace.business.name} · {dateLabel(workspace.business.payment_due_date)}</li>)}</ul></section>}
       {!hasBusiness ? <section className="owner-card"><h2>Business details</h2><p className="owner-muted">These details appear on your customer page.</p>
         <form className="owner-form owner-business-form" onSubmit={(event) => event.preventDefault()}>
           <label>Business name<input className="owner-input" value={business.name} onChange={(event) => updateBusiness({ name: event.target.value })} minLength={2} maxLength={100} /></label>
           <label>Business type<select className="owner-input" value={business.category} onChange={(event) => updateBusiness({ category: event.target.value })}>{categories.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
-          <label className="owner-span">Google Maps or review link<input className="owner-input" type="url" value={business.google_review_url} onChange={(event) => updateBusiness({ google_review_url: event.target.value })} placeholder="https://maps.google.com/..." /></label>
+          <label className="owner-span">Google Maps or review link<input className="owner-input" type="url" value={business.google_review_url || ""} onChange={(event) => updateBusiness({ google_review_url: event.target.value })} placeholder="https://maps.google.com/..." /></label>
           <label className="owner-span">Welcome message <span className="owner-optional">Optional</span><textarea className="owner-input owner-textarea" value={business.welcome_message} onChange={(event) => updateBusiness({ welcome_message: event.target.value })} maxLength={180} /></label>
           <label>Accent colour<input className="owner-color" type="color" value={business.brand_color} onChange={(event) => updateBusiness({ brand_color: event.target.value })} /></label>
           <p className="owner-hint owner-span">Start typing a business name to add it to your dashboard. Details save automatically. Add its Google review link to create the QR code.</p>
@@ -317,9 +384,15 @@ export default function OwnerApp() {
           <div className="owner-fields">
             <label>Business name<input className="owner-input" value={business.name} onChange={(event) => updateBusiness({ name: event.target.value })} minLength={2} maxLength={100} required /></label>
             <label>Business type<select className="owner-input" value={business.category} onChange={(event) => updateBusiness({ category: event.target.value })}>{categories.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
-            <label className="owner-span">Google Maps or review link<input className="owner-input" type="url" value={business.google_review_url} onChange={(event) => updateBusiness({ google_review_url: event.target.value })} required /></label>
+            <label className="owner-span">Google Maps or review link<input className="owner-input" type="url" value={business.google_review_url || ""} onChange={(event) => updateBusiness({ google_review_url: event.target.value })} required /></label>
             <label className="owner-span">Welcome message <span className="owner-optional">Optional</span><textarea className="owner-input owner-textarea" value={business.welcome_message} onChange={(event) => updateBusiness({ welcome_message: event.target.value })} maxLength={180} /></label>
             <label>Accent colour<input className="owner-color" type="color" value={business.brand_color} onChange={(event) => updateBusiness({ brand_color: event.target.value })} /></label>
+            <label className="owner-span">Business logo <span className="owner-optional">PNG, JPG, or WebP · up to 2 MB</span><div className="owner-logo-upload">
+              {business.logo_path ? <img className="owner-logo-preview" src={supabasePublicStorageUrl("business-logos", business.logo_path)} alt={`${business.name} logo preview`} /> : <div className="owner-logo-preview owner-logo-placeholder" style={{ backgroundColor: business.brand_color }} aria-hidden="true">{business.name.trim().charAt(0).toUpperCase()}</div>}
+              <input className="owner-input owner-logo-input" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void uploadBusinessLogo(file); event.currentTarget.value = ""; }} />
+            </div></label>
+            <label>Payment period<select className="owner-input" value={business.billing_period_months} disabled={busy} onChange={(event) => void updatePaymentPeriod(Number(event.target.value))}>{Array.from({ length: 12 }, (_, index) => index + 1).map((months) => <option key={months} value={months}>{months} {months === 1 ? "month" : "months"}</option>)}</select></label>
+            <div className="owner-payment-date"><span>Payment deadline</span><strong>{dateLabel(business.payment_due_date)}</strong></div>
           </div>
         </section>
         <section className="owner-section"><div className="owner-section-heading owner-question-heading"><div><p className="owner-eyebrow">CUSTOMER FORM</p><h2>Questions</h2><p className="owner-muted">Shown together on one page, in the order below.</p></div><button className="owner-button owner-button-secondary" type="button" disabled={questions.length >= QUESTION_LIMIT} onClick={addQuestion}>Add question</button></div>

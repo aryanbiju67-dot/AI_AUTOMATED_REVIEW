@@ -34,9 +34,11 @@ export async function onRequestGet({ request, env }: PagesContext) {
       signal: AbortSignal.timeout(3500),
     });
     if (!response.ok) return json({ error: "The business page could not be loaded." }, 503);
-    const data = await response.json() as { business?: { id: string; name: string; category: string; welcome_message: string; brand_color: string; google_review_url: string }; questions?: Array<{ id: string; text: string; required: boolean; answer_type: "rating" | "choice" | "text"; options: string[] }> } | null;
+    const data = await response.json() as { business?: { id: string; name: string; category: string; welcome_message: string; brand_color: string; google_review_url: string; logo_path?: string | null }; questions?: Array<{ id: string; text: string; required: boolean; answer_type: "rating" | "choice" | "text"; options: string[] }> } | null;
     if (!data?.business || !Array.isArray(data.questions) || !data.questions.length) return json({ error: "This QR code is not active." }, 404);
-    return json({ business: data.business, questions: data.questions }, 200, "public, s-maxage=15, stale-while-revalidate=60");
+    const logoPath = data.business.logo_path;
+    const logoUrl = logoPath ? `${env.SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/business-logos/${logoPath.split("/").map(encodeURIComponent).join("/")}` : null;
+    return json({ business: { ...data.business, logo_url: logoUrl }, questions: data.questions }, 200, "public, s-maxage=15, stale-while-revalidate=60");
   } catch {
     return json({ error: "The business page could not be loaded. Please try again." }, 503);
   }

@@ -93,3 +93,17 @@
 .owner-qr-card>.owner-button{justify-self:start}
 @media(max-width:760px){.owner-dashboard{grid-template-columns:1fr}.owner-sidebar{position:static;height:auto;gap:13px;padding:15px 18px;border-right:0;border-bottom:1px solid #e4e9e2}.owner-business-list{display:flex;overflow:auto;padding-bottom:3px}.owner-business-row{flex:0 0 auto}.owner-business-link,.owner-add-business{width:auto;flex:0 0 auto;white-space:nowrap}.owner-sidebar-account{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:0}.owner-sidebar-account .owner-button{width:auto}.owner-content{margin:28px auto}.owner-question-controls{grid-template-columns:1fr 1fr;margin-left:0}.owner-question-controls .owner-grow{grid-column:1/-1}.owner-qr-card{grid-template-columns:1fr}.owner-qr-preview{grid-column:auto;grid-row:auto;justify-items:start}.owner-qr-preview img{max-width:220px}}
 @media(max-width:520px){.owner-shell{padding:22px 15px}.owner-dashboard{padding:0}.owner-content{width:calc(100% - 30px);margin:23px auto}.owner-business-form,.owner-fields{grid-template-columns:1fr}.owner-span{grid-column:auto}.owner-question{padding:13px}.owner-question-title{align-items:flex-start}.owner-order{flex-basis:31px;height:39px}.owner-question-controls{grid-template-columns:1fr}.owner-question-controls .owner-grow{grid-column:auto}.owner-check{min-height:36px}.owner-save-row{align-items:flex-start;flex-direction:column}.owner-save-row .owner-button{width:100%}.auth-card-owner{margin-top:7vh}}
+.owner-business-menu button{color:#405147}
+.owner-business-menu button:hover{background:#f4f7f3}
+.owner-business-menu .owner-menu-pause{color:#9a6826}
+.owner-business-menu .owner-menu-activate{color:#26714f}
+.owner-business-menu .owner-menu-delete{color:#a13f37}
+.owner-business-menu .owner-menu-delete:hover{background:#fff2f0}
+.owner-logo-upload{display:flex;align-items:center;gap:14px}
+.owner-logo-preview{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;overflow:hidden;border:1px solid #dce5dc;border-radius:12px;object-fit:contain;padding:3px;background:#fff}
+.owner-logo-placeholder{color:#fff;font-size:1.2rem;font-weight:750}
+.owner-logo-input{max-width:410px;padding:7px}
+.owner-payment-date{display:grid;align-content:center;gap:6px;color:#718078;font-size:.78rem}
+.owner-payment-date strong{color:#34453b;font-size:.9rem;font-weight:700}
+.owner-alert-reminder{border-color:#ead9b1;background:#fff9eb;color:#77551e}
+.owner-alert-reminder ul{margin:7px 0 0;padding-left:20px}

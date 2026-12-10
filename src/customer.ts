@@ -3,7 +3,7 @@ import { generateReviewDraftLocally, type ReviewLanguage, type ReviewQuestion } 
 
 type Language = ReviewLanguage;
 type Question = ReviewQuestion;
-type PublicPage = { business: { id: string; name: string; category: string; welcome_message: string; brand_color: string; google_review_url: string }; questions: Question[] };
+type PublicPage = { business: { id: string; name: string; category: string; welcome_message: string; brand_color: string; google_review_url: string; logo_url: string | null }; questions: Question[] };
 
 const translations: Record<Language, Record<string, string>> = {
   English: { title: "How was your visit?", intro: "Share what reflects your own experience. Answer only what you like.", required: "Required", optional: "Optional", shortAnswer: "Write a brief answer…", submit: "Generate, copy & open Google", working: "Preparing your draft…", draftTitle: "Your review draft", draftHint: "Read it over and edit anything that does not sound like you.", edit: "Edit my answers", copied: "Copied. Paste your review on Google and post it when ready.", copyError: "The draft is ready, but copying was blocked. Select the review text and copy it manually.", googleHelp: "On Google, choose your stars, paste your review, and post when ready.", inactive: "This QR code is not active", privacy: "Your answers and review draft are not stored.", honesty: "Only share what reflects your own experience.", security: "Complete the quick security check to create your draft.", loadError: "Please ask the business for an updated QR code." },
@@ -42,10 +42,19 @@ function buildShell() {
   document.title = `${page.business.name} · Share your experience`;
   const shell = el("main", "page-shell");
   const header = el("header", "shop-header");
-  const brand = el("div", "brand-small");
-  const dot = el("span", "brand-dot");
-  dot.setAttribute("aria-hidden", "true");
-  brand.append(dot, document.createTextNode(page.business.name));
+  const brand = el("div", "shop-brand-mark");
+  if (page.business.logo_url) {
+    const logo = el("img", "shop-logo");
+    logo.src = page.business.logo_url;
+    logo.alt = `${page.business.name} logo`;
+    brand.append(logo);
+  } else {
+    brand.style.backgroundColor = /^#[0-9a-f]{6}$/i.test(page.business.brand_color) ? page.business.brand_color : "#1f7a5c";
+    brand.setAttribute("role", "img");
+    brand.setAttribute("aria-label", `${page.business.name} brand colour`);
+    brand.textContent = page.business.name.trim().charAt(0).toUpperCase();
+  }
+  const shopName = el("div", "shop-business-name", page.business.name);
   const languageLabel = el("label", "language-picker");
   languageLabel.append(el("span", "sr-only", "Language"));
   const languageSelect = el("select");
@@ -58,7 +67,7 @@ function buildShell() {
   }
   languageSelect.addEventListener("change", () => { language = languageSelect.value as Language; render(); });
   languageLabel.append(languageSelect);
-  header.append(brand, languageLabel);
+  header.append(brand, shopName, languageLabel);
   shell.append(header);
   if (screen === "draft") shell.append(renderDraft());
   else shell.append(renderQuestions());

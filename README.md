@@ -59,7 +59,7 @@ Do not commit `.env.local` or `.dev.vars`. Configure the same server-only values
 
 ### Set up Supabase
 
-Run the SQL files in `supabase/migrations/` in numerical order in the Supabase SQL Editor: `0001` through `0005`. For an existing database, run only migrations that have not already been applied. Do not rerun an applied migration.
+Run the SQL files in `supabase/migrations/` in numerical order in the Supabase SQL Editor: `0001` through `0006`. For an existing database, run only migrations that have not already been applied. Do not rerun an applied migration.
 
 The current application is restricted to the super-admin email configured in the server code and SQL migration `0004_lock_super_admin_to_htracker.sql`. A fork must replace that address in both server adapters (`api/admin/claim.ts` and `functions/api/admin/claim.ts`) and in its database migration strategy before use. Do not edit migrations that have already run in a live database; create a new migration for changes to that database.
 

@@ -131,3 +131,39 @@ export async function supabaseRest<T>(path: string, options: RequestInit = {}): 
 export async function supabaseRpc<T>(name: string, values: Record<string, unknown>) {
   return supabaseRest<T>(`rpc/${name}`, { method: "POST", body: JSON.stringify(values) });
 }
+
+function storageObjectUrl(bucket: string, path: string) {
+  const { supabaseUrl } = configuration();
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  return `${supabaseUrl}/storage/v1/object/${encodeURIComponent(bucket)}/${encodedPath}`;
+}
+
+export async function supabaseStorageUpload(bucket: string, path: string, file: File) {
+  const { publishableKey } = configuration();
+  const session = await freshSession();
+  const response = await fetch(storageObjectUrl(bucket, path), {
+    method: "POST",
+    headers: { apikey: publishableKey, Authorization: `Bearer ${session.access_token}`, "Content-Type": file.type },
+    body: file,
+  });
+  const data = await response.json().catch(() => ({})) as { message?: string; error?: string };
+  if (!response.ok) throw new Error(data.message || data.error || "The business logo could not be uploaded.");
+}
+
+export async function supabaseStorageRemove(bucket: string, paths: string[]) {
+  if (!paths.length) return;
+  const { publishableKey } = configuration();
+  const session = await freshSession();
+  const response = await fetch(`${configuration().supabaseUrl}/storage/v1/object/${encodeURIComponent(bucket)}`, {
+    method: "DELETE",
+    headers: { apikey: publishableKey, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ prefixes: paths }),
+  });
+  if (!response.ok) throw new Error("The previous logo file could not be removed.");
+}
+
+export function supabasePublicStorageUrl(bucket: string, path: string) {
+  const { supabaseUrl } = configuration();
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  return `${supabaseUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}/${encodedPath}`;
+}
