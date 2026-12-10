@@ -5,7 +5,7 @@ import "./owner.css";
 
 type AnswerType = "rating" | "choice" | "text";
 type Question = { id: string | null; text: string; enabled: boolean; required: boolean; answer_type: AnswerType; options: string[] };
-type Business = { id: string; name: string; category: string; welcome_message: string; brand_color: string; google_review_url: string | null; logo_path: string | null; status: "pending" | "active" | "suspended"; billing_period_months: number; payment_due_date: string };
+type Business = { id: string; name: string; category: string; welcome_message: string; brand_color: string; google_review_url: string | null; logo_path: string | null; status: "pending" | "active" | "suspended"; payment_period_months: number; payment_due_date: string };
 type QrRow = { token_value: string; label: string };
 type Workspace = { business: Business; questions: Question[]; qrToken: string };
 const QUESTION_LIMIT = 20;
@@ -23,8 +23,8 @@ async function hashToken(token: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
   return [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(2, "0")).join("");
 }
-const businessSelect = "id,name,category,welcome_message,brand_color,google_review_url,logo_path,status,billing_period_months,payment_due_date";
-function blankBusiness(): Business { return { id: "", name: "", category: "general", welcome_message: "", brand_color: "#1f7a5c", google_review_url: "", logo_path: null, status: "pending", billing_period_months: 12, payment_due_date: "" }; }
+const businessSelect = "id,name,category,welcome_message,brand_color,google_review_url,logo_path,status,payment_period_months,payment_due_date";
+function blankBusiness(): Business { return { id: "", name: "", category: "general", welcome_message: "", brand_color: "#1f7a5c", google_review_url: "", logo_path: null, status: "pending", payment_period_months: 12, payment_due_date: "" }; }
 function dateLabel(value: string) {
   if (!value) return "Not set";
   return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${value}T00:00:00`));
@@ -247,7 +247,7 @@ export default function OwnerApp() {
     setBusy(true); setError(""); setNotice("");
     try {
       const dueDate = await supabaseRpc<string>("set_business_payment_period", { p_business_id: business.id, p_months: months });
-      const updated = { ...latestBusinessRef.current, billing_period_months: months, payment_due_date: dueDate };
+      const updated = { ...latestBusinessRef.current, payment_period_months: months, payment_due_date: dueDate };
       latestBusinessRef.current = updated; setBusiness(updated);
       setWorkspaces((current) => current.map((workspace) => workspace.business.id === updated.id ? { ...workspace, business: updated } : workspace));
       setNotice(`Payment period updated. Due ${dateLabel(dueDate)}.`);
@@ -391,7 +391,7 @@ export default function OwnerApp() {
               {business.logo_path ? <img className="owner-logo-preview" src={supabasePublicStorageUrl("business-logos", business.logo_path)} alt={`${business.name} logo preview`} /> : <div className="owner-logo-preview owner-logo-placeholder" style={{ backgroundColor: business.brand_color }} aria-hidden="true">{business.name.trim().charAt(0).toUpperCase()}</div>}
               <input className="owner-input owner-logo-input" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void uploadBusinessLogo(file); event.currentTarget.value = ""; }} />
             </div></label>
-            <label>Payment period<select className="owner-input" value={business.billing_period_months} disabled={busy} onChange={(event) => void updatePaymentPeriod(Number(event.target.value))}>{Array.from({ length: 12 }, (_, index) => index + 1).map((months) => <option key={months} value={months}>{months} {months === 1 ? "month" : "months"}</option>)}</select></label>
+            <label>Payment period<select className="owner-input" value={business.payment_period_months} disabled={busy} onChange={(event) => void updatePaymentPeriod(Number(event.target.value))}>{Array.from({ length: 12 }, (_, index) => index + 1).map((months) => <option key={months} value={months}>{months} {months === 1 ? "month" : "months"}</option>)}</select></label>
             <div className="owner-payment-date"><span>Payment deadline</span><strong>{dateLabel(business.payment_due_date)}</strong></div>
           </div>
         </section>
