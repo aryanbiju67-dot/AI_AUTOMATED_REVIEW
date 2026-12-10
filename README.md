@@ -28,8 +28,6 @@ Review text is composed by a local phrase-based generator. It does not use an AI
 | `functions/` | Cloudflare Pages API handlers used by Wrangler locally |
 | `supabase/migrations/` | Ordered database schema and policy changes |
 | `public/` | Static privacy page and Cloudflare routing/header rules |
-| `ARCHITECTURE.md` | Runtime, data flow, and privacy boundaries |
-| `BUILD_GUIDE.md` | Supabase, local development, and deployment setup |
 
 ## Get started
 
@@ -107,7 +105,7 @@ The alternate deployment adapter is in `functions/`. Build the app with `npm run
 
 ## Architecture and privacy
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for request flows, trust boundaries, and deployment layout. See [BUILD_GUIDE.md](./BUILD_GUIDE.md) for the detailed first-time setup checklist.
+Vercel serves the static dashboard and customer pages. Owner data is read through Supabase Auth and row-level security; customer QR pages load public business settings from the shop endpoint. Review drafts are composed locally in the browser, and customer answers are not stored or sent to an AI provider.
 
 The customer endpoints reload business questions from Supabase and validate submitted answers on the server. The QR URL contains a random token; Supabase stores its hash for lookup. Customer answers are used only to produce the response and are not inserted into app tables, logged, or sent to an AI provider. The review text is a draft: customers should check it for accuracy and submit it themselves.
 

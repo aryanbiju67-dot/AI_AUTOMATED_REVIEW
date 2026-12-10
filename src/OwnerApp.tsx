@@ -6,7 +6,7 @@ import "./owner.css";
 type AnswerType = "rating" | "choice" | "text";
 type Question = { id: string | null; text: string; enabled: boolean; required: boolean; answer_type: AnswerType; options: string[] };
 type Business = { id: string; name: string; category: string; welcome_message: string; brand_color: string; google_review_url: string | null; logo_path: string | null; status: "pending" | "active" | "suspended"; payment_period_months: number; payment_due_date: string };
-type QrRow = { token_value: string; label: string };
+type QrRow = { business_id: string; token_value: string; label: string };
 type Workspace = { business: Business; questions: Question[]; qrToken: string };
 const QUESTION_LIMIT = 20;
 const SUPER_ADMIN_EMAIL = "htracker92@gmail.com";
@@ -103,17 +103,32 @@ export default function OwnerApp() {
         adminClaimedRef.current = true;
       }
       const memberships = await supabaseRest<Array<{ business_id: string }>>(`business_users?user_id=eq.${encodeURIComponent(current.user.id)}&role=eq.owner&select=business_id&order=created_at.asc`);
-      const loaded = await Promise.all(memberships.map(async ({ business_id }) => {
-        const id = encodeURIComponent(business_id);
-        const [businessRows, questionRows, qrRows] = await Promise.all([
-          supabaseRest<Business[]>(`businesses?id=eq.${id}&select=${businessSelect}&limit=1`),
-          supabaseRest<Question[]>(`questions?business_id=eq.${id}&select=id,text,enabled,required,answer_type,options&order=sort_order.asc`),
-          supabaseRest<QrRow[]>(`qr_codes?business_id=eq.${id}&active=eq.true&select=token_value,label&limit=1`),
-        ]);
-        if (!businessRows[0]) return null;
-        return { business: businessRows[0], questions: questionRows, qrToken: qrRows[0]?.token_value ?? "" } as Workspace;
-      }));
-      const nextWorkspaces = loaded.filter((workspace): workspace is Workspace => Boolean(workspace));
+      const businessIds = [...new Set(memberships.map(({ business_id }) => business_id))];
+      if (!businessIds.length) {
+        setWorkspaces([]);
+        activateWorkspace(undefined);
+        return;
+      }
+      const inFilter = (ids: string[]) => `in.(${ids.map(encodeURIComponent).join(",")})`;
+      // Keep each question request below PostgREST's usual 1,000-row cap (20 questions per business).
+      const questionIdGroups = Array.from({ length: Math.ceil(businessIds.length / 40) }, (_, index) => businessIds.slice(index * 40, (index + 1) * 40));
+      const [businessRows, qrRows, questionGroups] = await Promise.all([
+        supabaseRest<Business[]>(`businesses?id=${inFilter(businessIds)}&select=${businessSelect}&order=created_at.asc&limit=${businessIds.length}`),
+        supabaseRest<QrRow[]>(`qr_codes?business_id=${inFilter(businessIds)}&active=eq.true&select=business_id,token_value,label&order=created_at.asc&limit=${businessIds.length}`),
+        Promise.all(questionIdGroups.map((ids) => supabaseRest<Array<Question & { business_id: string }>>(`questions?business_id=${inFilter(ids)}&select=business_id,id,text,enabled,required,answer_type,options&order=sort_order.asc&limit=1000`))),
+      ]);
+      const businessesById = new Map(businessRows.map((row) => [row.id, row]));
+      const questionsById = new Map<string, Question[]>();
+      for (const question of questionGroups.flat()) {
+        const { business_id, ...value } = question;
+        questionsById.set(business_id, [...(questionsById.get(business_id) ?? []), value]);
+      }
+      const qrById = new Map<string, string>();
+      for (const qr of qrRows) if (!qrById.has(qr.business_id)) qrById.set(qr.business_id, qr.token_value);
+      const nextWorkspaces = businessIds.flatMap((id) => {
+        const business = businessesById.get(id);
+        return business ? [{ business, questions: questionsById.get(id) ?? [], qrToken: qrById.get(id) ?? "" }] : [];
+      });
       setWorkspaces(nextWorkspaces);
       const next = nextWorkspaces.find((workspace) => workspace.business.id === (preferredId || selectedIdRef.current)) || nextWorkspaces[0];
       activateWorkspace(next);
