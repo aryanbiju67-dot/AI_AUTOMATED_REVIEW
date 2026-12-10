@@ -47,6 +47,12 @@ function buildShell() {
     const logo = el("img", "shop-logo");
     logo.src = page.business.logo_url;
     logo.alt = `${page.business.name} logo`;
+    logo.addEventListener("error", () => {
+      brand.style.backgroundColor = /^#[0-9a-f]{6}$/i.test(page?.business.brand_color ?? "") ? page!.business.brand_color : "#1f7a5c";
+      brand.setAttribute("role", "img");
+      brand.setAttribute("aria-label", `${page?.business.name ?? "Business"} brand mark`);
+      brand.textContent = page?.business.name.trim().charAt(0).toUpperCase() || "•";
+    }, { once: true });
     brand.append(logo);
   } else {
     brand.style.backgroundColor = /^#[0-9a-f]{6}$/i.test(page.business.brand_color) ? page.business.brand_color : "#1f7a5c";
