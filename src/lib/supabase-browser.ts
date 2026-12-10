@@ -111,6 +111,10 @@ async function freshSession(): Promise<Session> {
   return session;
 }
 
+export async function getCurrentSession() {
+  return freshSession();
+}
+
 export async function supabaseRest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const { supabaseUrl, publishableKey } = configuration();
   const session = await freshSession();

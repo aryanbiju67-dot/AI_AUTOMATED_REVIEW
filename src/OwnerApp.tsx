@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { clearStoredSession, readPasswordRecoveryLink, readSession, requestPasswordReset, signIn, signOut, supabasePublicStorageUrl, supabaseRest, supabaseRpc, supabaseStorageRemove, supabaseStorageUpload, updatePasswordFromRecovery } from "./lib/supabase-browser";
+import { clearStoredSession, getCurrentSession, readPasswordRecoveryLink, readSession, requestPasswordReset, signIn, signOut, supabasePublicStorageUrl, supabaseRest, supabaseRpc, supabaseStorageRemove, supabaseStorageUpload, updatePasswordFromRecovery } from "./lib/supabase-browser";
 import "./owner.css";
 
 type AnswerType = "rating" | "choice" | "text";
@@ -45,8 +45,8 @@ function normalizeReviewUrl(value: string): string | null {
 }
 
 export default function OwnerApp() {
-  const [session, setSession] = useState<ReturnType<typeof signIn> extends Promise<infer T> ? T | null : never>(null);
   const [recoveryLink] = useState(() => readPasswordRecoveryLink());
+  const [session, setSession] = useState<ReturnType<typeof signIn> extends Promise<infer T> ? T | null : never>(() => recoveryLink ? null : readSession());
   const [recoveryMode, setRecoveryMode] = useState(Boolean(recoveryLink));
   const [recoveryToken, setRecoveryToken] = useState(recoveryLink?.accessToken || "");
   const [recoveryIssue, setRecoveryIssue] = useState(recoveryLink?.error || "");
@@ -73,7 +73,6 @@ export default function OwnerApp() {
   const reviewUrl = useMemo(() => qrToken ? `${window.location.origin}/r/${qrToken}` : "", [qrToken]);
 
   useEffect(() => {
-    clearStoredSession();
     if (recoveryLink) window.history.replaceState(null, "", window.location.pathname);
   }, [recoveryLink]);
 
@@ -92,8 +91,9 @@ export default function OwnerApp() {
   }, []);
 
   const loadWorkspace = useCallback(async (preferredId?: string) => {
-    const current = readSession();
-    if (!current) { setSession(null); setLoading(false); return; }
+    let current;
+    try { current = await getCurrentSession(); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Your session could not be restored."); setLoading(false); return; }
     setSession(current); setLoading(true); setError("");
     try {
       if (!adminClaimedRef.current) {
