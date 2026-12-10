@@ -277,6 +277,21 @@ export default function OwnerApp() {
     finally { setBusy(false); }
   }
 
+  async function removeBusinessLogo() {
+    if (!business.id || !business.logo_path) return;
+    setBusy(true); setError(""); setNotice("");
+    const previousPath = business.logo_path;
+    try {
+      await supabaseRpc("set_business_logo", { p_business_id: business.id, p_logo_path: null });
+      const updated = { ...latestBusinessRef.current, logo_path: null };
+      latestBusinessRef.current = updated; setBusiness(updated);
+      setWorkspaces((current) => current.map((workspace) => workspace.business.id === updated.id ? { ...workspace, business: updated } : workspace));
+      await supabaseStorageRemove("business-logos", [previousPath]).catch(() => undefined);
+      setNotice("Logo removed. Customers will see the business colour instead.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Business logo could not be removed."); }
+    finally { setBusy(false); }
+  }
+
   async function toggleBusinessStatus(workspace: Workspace) {
     const active = workspace.business.status !== "active";
     setBusy(true); setError(""); setNotice("");
@@ -387,10 +402,10 @@ export default function OwnerApp() {
             <label className="owner-span">Google Maps or review link<input className="owner-input" type="url" value={business.google_review_url || ""} onChange={(event) => updateBusiness({ google_review_url: event.target.value })} required /></label>
             <label className="owner-span">Welcome message <span className="owner-optional">Optional</span><textarea className="owner-input owner-textarea" value={business.welcome_message} onChange={(event) => updateBusiness({ welcome_message: event.target.value })} maxLength={180} /></label>
             <label>Accent colour<input className="owner-color" type="color" value={business.brand_color} onChange={(event) => updateBusiness({ brand_color: event.target.value })} /></label>
-            <label className="owner-span">Business logo <span className="owner-optional">PNG, JPG, or WebP · up to 2 MB</span><div className="owner-logo-upload">
+            <div className="owner-span owner-logo-field"><label>Business logo <span className="owner-optional">PNG, JPG, or WebP · up to 2 MB</span><div className="owner-logo-upload">
               {business.logo_path ? <img className="owner-logo-preview" src={supabasePublicStorageUrl("business-logos", business.logo_path)} alt={`${business.name} logo preview`} /> : <div className="owner-logo-preview owner-logo-placeholder" style={{ backgroundColor: business.brand_color }} aria-hidden="true">{business.name.trim().charAt(0).toUpperCase()}</div>}
               <input className="owner-input owner-logo-input" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void uploadBusinessLogo(file); event.currentTarget.value = ""; }} />
-            </div></label>
+            </div></label>{business.logo_path && <button className="owner-button owner-button-secondary" type="button" disabled={busy} onClick={() => void removeBusinessLogo()}>Remove logo</button>}</div>
             <label>Payment period<select className="owner-input" value={business.payment_period_months} disabled={busy} onChange={(event) => void updatePaymentPeriod(Number(event.target.value))}>{Array.from({ length: 12 }, (_, index) => index + 1).map((months) => <option key={months} value={months}>{months} {months === 1 ? "month" : "months"}</option>)}</select></label>
             <div className="owner-payment-date"><span>Payment deadline</span><strong>{dateLabel(business.payment_due_date)}</strong></div>
           </div>
